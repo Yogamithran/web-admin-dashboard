@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Professional Web App</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+}
+
+.login{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(135deg,#4facfe,#00f2fe);
+}
+
+.login-box{
+background:white;
+padding:30px;
+border-radius:10px;
+width:300px;
+text-align:center;
+}
+
+.dashboard{
+display:none;
+}
+
+.sidebar{
+width:220px;
+background:#2c3e50;
+color:white;
+height:100vh;
+position:fixed;
+padding:20px;
+}
+
+.sidebar a{
+display:block;
+padding:10px;
+color:white;
+text-decoration:none;
+cursor:pointer;
+}
+
+.sidebar a:hover{
+background:#34495e;
+}
+
+.main{
+margin-left:240px;
+}
+
+.navbar{
+background:white;
+padding:15px;
+display:flex;
+justify-content:space-between;
+}
+
+.content{
+padding:20px;
+}
+
+.card{
+background:white;
+padding:20px;
+margin-bottom:20px;
+border-radius:10px;
+box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+button{
+padding:10px;
+background:#3498db;
+color:white;
+border:none;
+cursor:pointer;
+}
+
+input{
+padding:10px;
+margin:5px 0;
+width:100%;
+}
+
+.dark{
+background:#1e1e1e;
+color:white;
+}
+
+.dark .card{
+background:#333;
+color:white;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- Login Page -->
+
+<div class="login" id="loginPage">
+
+<div class="login-box">
+
+<h2>Admin Login</h2>
+
+<input id="username" placeholder="Username">
+<input id="password" type="password" placeholder="Password">
+
+<button onclick="login()">Login</button>
+
+<p id="msg"></p>
+
+</div>
+
+</div>
+
+
+<!-- Dashboard -->
+
+<div class="dashboard" id="dashboard">
+
+<div class="sidebar">
+
+<h2>My App</h2>
+
+<a onclick="showDashboard()">🏠 Dashboard</a>
+<a onclick="showUsers()">👤 Users</a>
+<a onclick="showCharts()">📊 Charts</a>
+<a onclick="darkMode()">🌙 Dark Mode</a>
+<a onclick="logout()">🚪 Logout</a>
+
+</div>
+
+<div class="main">
+
+<div class="navbar">
+
+<h3>Dashboard</h3>
+
+<div>
+Welcome <span id="user"></span>
+</div>
+
+</div>
+
+<div class="content" id="content">
+
+</div>
+
+</div>
+
+</div>
+
+
+<script>
+
+var users=[];
+
+function login(){
+
+var username=document.getElementById("username").value;
+var password=document.getElementById("password").value;
+
+if(username=="admin" && password=="admin123"){
+
+document.getElementById("loginPage").style.display="none";
+document.getElementById("dashboard").style.display="block";
+
+document.getElementById("user").innerText=username;
+
+showDashboard();
+
+}
+else{
+
+document.getElementById("msg").innerText="Invalid Login";
+
+}
+
+}
+
+function showDashboard(){
+
+document.getElementById("content").innerHTML=`
+
+<div class="card">
+<h3>Total Users</h3>
+<p>${users.length}</p>
+</div>
+
+`;
+
+}
+
+function showUsers(){
+
+document.getElementById("content").innerHTML=`
+
+<div class="card">
+
+<h3>Add User</h3>
+
+<input id="name" placeholder="Name">
+<input id="email" placeholder="Email">
+
+<button onclick="addUser()">Add User</button>
+
+<input id="search" placeholder="Search..." onkeyup="searchUser()">
+
+<ul id="list"></ul>
+
+</div>
+
+`;
+
+displayUsers();
+
+}
+
+function addUser(){
+
+var name=document.getElementById("name").value;
+var email=document.getElementById("email").value;
+
+users.push({name,email});
+
+displayUsers();
+showDashboard();
+
+}
+
+function displayUsers(){
+
+var list=document.getElementById("list");
+
+if(!list) return;
+
+list.innerHTML="";
+
+users.forEach(user=>{
+list.innerHTML+=`<li>${user.name} - ${user.email}</li>`;
+});
+
+}
+
+function searchUser(){
+
+var search=document.getElementById("search").value.toLowerCase();
+
+var list=document.getElementById("list");
+
+list.innerHTML="";
+
+users.filter(user=>user.name.toLowerCase().includes(search))
+.forEach(user=>{
+list.innerHTML+=`<li>${user.name} - ${user.email}</li>`;
+});
+
+}
+
+function showCharts(){
+
+document.getElementById("content").innerHTML=`
+
+<div class="card">
+<h3>User Chart</h3>
+<canvas id="chart"></canvas>
+</div>
+
+`;
+
+setTimeout(drawChart,100);
+
+}
+
+function drawChart(){
+
+new Chart(document.getElementById("chart"), {
+type: 'bar',
+data: {
+labels: ["Users"],
+datasets: [{
+label: "Total Users",
+data: [users.length]
+}]
+}
+});
+
+}
+
+function darkMode(){
+document.body.classList.toggle("dark");
+}
+
+function logout(){
+
+document.getElementById("dashboard").style.display="none";
+document.getElementById("loginPage").style.display="flex";
+
+}
+
+</script>
+
+</body>
+</html>
